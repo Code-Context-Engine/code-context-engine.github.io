@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://code-context-engine.github.io/schemas/esbom-v1.schema.json",
+  "title": "Static Code-to-Cloud Entitlement SBOM (E-SBOM) v1",
+  "description": "Cloud-neutral Static Code-to-Cloud Entitlement Software Bill of Materials (E-SBOM) inventorying AST-resolved (provider, resource, operation) capability tuples and call-site evidence receipts.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "files_scanned",
+    "entitlements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "JSON Schema URI for this E-SBOM document."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "esbom-v1",
+      "description": "Normative E-SBOM schema version identifier."
+    },
+    "commit": {
+      "type": "string",
+      "description": "Optional canonical Git commit SHA or ref from which the source AST was scanned."
+    },
+    "repository": {
+      "type": "string",
+      "description": "Optional repository identifier (e.g. owner/repo)."
+    },
+    "lens_file_sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$",
+      "description": "Optional SHA-256 digest of the custom SDK wrapper lens YAML file used during extraction."
+    },
+    "files_scanned": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of source files analyzed by the deterministic syntax parser."
+    },
+    "entitlements": {
+      "type": "array",
+      "description": "Deduplicated (provider, resource, operation) capability tuples with source-code call-site evidence.",
+      "items": {
+        "$ref": "#/$defs/Entitlement"
+      }
+    }
+  },
+  "$defs": {
+    "Entitlement": {
+      "type": "object",
+      "required": [
+        "provider",
+        "resource",
+        "operation",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized cloud or platform provider namespace (e.g. AWS, GCP, AZURE, KUBERNETES, or custom lens namespace)."
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized cloud service or resource identifier (e.g. s3, secretsmanager, sts, storage)."
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical operation or SDK method action identifier (e.g. get_secret_value, assume_role, put_object, Get)."
+        },
+        "canonical_permission": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional catalog-resolved provider IAM/RBAC permission string (e.g. s3:GetObject, storage.objects.get)."
+        },
+        "mapping_confidence": {
+          "type": "string",
+          "enum": [
+            "catalog_mapped",
+            "custom_lens",
+            "sdk_inferred",
+            "exact",
+            "inferred"
+          ],
+          "description": "Provenance confidence tier indicating whether the tuple matched a verified catalog entry, a SHA-256-pinned custom lens, or heuristic SDK inference."
+        },
+        "mapping_source": {
+          "type": "string",
+          "enum": [
+            "catalog_mapped",
+            "custom_lens",
+            "sdk_inferred"
+          ],
+          "description": "Explicit mapping source classification."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Verifiable source-code call sites where this capability tuple was statically referenced.",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "required": [
+        "file",
+        "line",
+        "method"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repository-relative source file path."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based source line number of the AST call node."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional 1-based source column number of the AST call node."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Resolved SDK client or wrapper method symbol."
+        },
+        "signature": {
+          "type": "string",
+          "description": "Optional source call expression signature."
+        },
+        "import_path": {
+          "type": "string",
+          "description": "Optional package or module import path."
+        }
+      }
+    }
+  }
+}

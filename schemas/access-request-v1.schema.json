@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://code-context-engine.github.io/schemas/access-request-v1.schema.json",
+  "title": "CCE Code-Evidenced Cloud Access Request v1 (cce-access-request/v1)",
+  "description": "Commit-bound, deduplicated cloud capability access-request contract linking application source-code call sites and mapper provenance to platform IAM/RBAC review pipelines.",
+  "type": "object",
+  "required": [
+    "schema",
+    "service",
+    "operations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "JSON Schema URI for this access-request document."
+    },
+    "schema": {
+      "type": "string",
+      "const": "cce-access-request/v1",
+      "description": "Contract schema version identifier."
+    },
+    "service": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Workload or microservice identifier requesting the listed cloud operations."
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Git commit SHA or revision from which the operations were extracted."
+    },
+    "lens_sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$",
+      "description": "Optional top-level SHA-256 digest of the active custom wrapper lens file."
+    },
+    "operations": {
+      "type": "array",
+      "description": "Deduplicated (provider, resource, operation) tuples statically referenced by the service.",
+      "items": {
+        "$ref": "#/$defs/AccessOperation"
+      }
+    },
+    "provenance": {
+      "$ref": "#/$defs/MapperProvenance"
+    },
+    "note": {
+      "type": "string",
+      "description": "Human-readable review note explaining that static call sites identify candidate operations while target resource ARNs remain scoped in IaC."
+    }
+  },
+  "$defs": {
+    "AccessOperation": {
+      "type": "object",
+      "required": [
+        "provider",
+        "resource",
+        "operation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized provider namespace (e.g. AWS, GCP, AZURE, KUBERNETES, TECH_DEBT)."
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Normalized service or resource identifier."
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Non-empty canonical operation name."
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Representative repository-relative file path of the first observed call site."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based line number of the first observed call site."
+        },
+        "sites": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Total number of call sites in the repository referencing this tuple."
+        },
+        "call_site_count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Alias for sites (total number of call sites referencing this tuple)."
+        },
+        "mapping_source": {
+          "type": "string",
+          "enum": [
+            "catalog_mapped",
+            "custom_lens",
+            "sdk_inferred"
+          ],
+          "description": "Mapping provenance classification for this operation."
+        }
+      }
+    },
+    "MapperProvenance": {
+      "type": "object",
+      "required": [
+        "builtin_definition_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "builtin_definition_sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$",
+          "description": "SHA-256 digest of the built-in CCE SDK mapping catalog."
+        },
+        "lens_source": {
+          "type": "string",
+          "description": "Workspace-relative path or HTTPS URL of the custom lens file, if configured."
+        },
+        "lens_sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$",
+          "description": "SHA-256 digest of the parsed custom lens rule definitions."
+        },
+        "lens_file_sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$",
+          "description": "SHA-256 digest of the raw custom lens file bytes (--mapper-sha256 pin)."
+        }
+      }
+    }
+  }
+}
