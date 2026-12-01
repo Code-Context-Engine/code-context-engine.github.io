@@ -1,0 +1,16 @@
+# Code Context Engine (CCE) — E-SBOM Reference Hub
+
+> Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for Cloud Native & AI Agent Supply Chains. Aligned with CNCF TAG Security (Cloud Native Security Whitepaper v2 & Software Supply Chain Best Practices v2).
+
+## Live Demonstrations & Repositories
+
+- [E-SBOM Reference Demo Repository](https://github.com/Code-Context-Engine/esbom-reference-demo): Complete runnable repository demonstrating Static E-SBOM generation, SHA-256-pinned lenses, Gate 0 lens verification, `cce-access-request/v1`, and the CNCF TAG Security Three-Plane Entitlement Triad.
+- [Live PR #1 Cloud API Diff](https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1): Demonstrates an AI coding agent adding `secretsmanager.get_secret_value` and `sts.assume_role` with zero `requirements.txt` (Package SBOM) diff, caught automatically by `stackgenhq/cce-action/.github/workflows/pr-review.yml@v1`.
+- [StackGen CCE Scan on GitHub Marketplace](https://github.com/marketplace/actions/stackgen-cce-scan): Official GitHub Marketplace listing for `stackgenhq/cce-action@v1`.
+
+## Documentation & Specifications
+
+- [Static Code-to-Cloud Entitlement SBOMs (E-SBOMs): CNCF TAG Security Whitepaper Proposal](https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/): Full specification mapped to CNSWP v2 (`Develop` -> `Distribute` -> `Deploy` -> `Runtime`), SSCBPv2 stages, and NIST SSDF v1.1 (SP 800-218).
+- [Portal Markdown Version](https://code-context-engine.github.io/index.md): Clean Markdown overview of this portal.
+- [CCE Action Developer Guide](https://stackgenhq.github.io/cce-action/llms.txt): Action contracts and workflow examples.
+- [CCE CLI Documentation](https://appcd-dev.github.io/cce/llms.txt): Underlying CLI, lenses, recipes, and limitations.

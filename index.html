@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Code Context Engine (CCE): Static Code-to-Cloud Entitlement SBOMs (E-SBOMs), SHA-256-pinned lenses, PR Cloud API diffs, and CNCF TAG Security Three-Plane IAM verification.">
+  <meta name="theme-color" content="#0b2927">
+  <meta property="og:title" content="Code Context Engine — Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)">
+  <meta property="og:description" content="Turn Go, Python, Java, and JavaScript source code into deterministic Cloud API evidence, E-SBOMs, PR diffs, and Three-Plane IAM verification inside GitHub Actions.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://code-context-engine.github.io/">
+  <title>Code Context Engine — Static Code-to-Cloud Entitlement SBOMs (E-SBOMs)</title>
+  <link rel="alternate" type="text/markdown" href="index.md" title="Markdown version">
+  <link rel="describedby" type="text/plain" href="llms.txt" title="LLM documentation index">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Code Context Engine home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>Code Context Engine</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#why-esbom">Why E-SBOMs</a>
+        <a href="#live-demo">Live Demo &amp; PR #1</a>
+        <a href="#cncf-triad">CNCF Triad</a>
+        <a href="#ssdf-mapping">NIST SSDF</a>
+        <a href="#workflows">Workflows</a>
+      </nav>
+      <a class="button button-small button-outline" href="https://github.com/marketplace/actions/stackgen-cce-scan">GitHub Marketplace <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Open Source · Cloud Native Supply Chain · GitHub Actions</p>
+          <h1>Static Code-to-Cloud Entitlement SBOMs (E-SBOMs).</h1>
+          <p class="hero-lede">SPDX and CycloneDX package SBOMs tell you which SDK libraries are linked—not which cloud APIs your code actually calls. Code Context Engine (CCE) parses Go, Python, Java, and JavaScript ASTs into deterministic Cloud API evidence, PR diffs, and least-privilege IAM drafts.</p>
+          <div class="hero-actions">
+            <a class="button" href="https://github.com/Code-Context-Engine/esbom-reference-demo">Explore Live Demo Repo <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1">View Live PR Diff (#1) <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/">Read CNCF TAG Security Proposal <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="hero-notes" aria-label="Key capabilities">
+            <li>Zero account or cloud credentials required</li>
+            <li>SHA-256 content-pinned custom lenses</li>
+            <li>Strict fail-closed GCP &amp; Azure role derivation</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" role="group" aria-label="Live Pull Request #1 Cloud API Diff">
+          <div class="report-card">
+            <div class="report-heading">
+              <div>
+                <span class="report-kicker">Live PR #1 · esbom-reference-demo</span>
+                <h2>Cloud API surface changed: +4 / −0</h2>
+              </div>
+              <span class="status"><span aria-hidden="true"></span> +2 Cloud Services</span>
+            </div>
+            <div class="report-row">
+              <span class="provider provider-added">+ADDED</span>
+              <div><strong>AWS Secrets Manager</strong><code>boto3.client("secretsmanager").get_secret_value</code></div>
+              <span class="evidence">payments_service.py:49</span>
+            </div>
+            <div class="report-row">
+              <span class="provider provider-added">+ADDED</span>
+              <div><strong>AWS Security Token Service</strong><code>boto3.client("sts").assume_role</code></div>
+              <span class="evidence">payments_service.py:56</span>
+            </div>
+            <div class="report-row">
+              <span class="provider provider-aws">BASE</span>
+              <div><strong>Amazon S3</strong><code>get_object · put_object · list_buckets</code></div>
+              <span class="evidence">3 call sites</span>
+            </div>
+            <div class="report-row">
+              <span class="provider provider-debt">LENS</span>
+              <div><strong>TECH_DEBT (Custom Lens)</strong><code>requests.get (SHA-256 pinned)</code></div>
+              <span class="evidence">payments_service.py:39</span>
+            </div>
+            <div class="report-footer">
+              <span>requirements.txt diff: 0 lines</span>
+              <span>SPDX/CycloneDX diff: 0 · E-SBOM diff: +4</span>
+            </div>
+          </div>
+          <div class="visual-note note-top">0 Package SBOM Diff</div>
+          <div class="visual-note note-bottom">Caught in 18s by PR Review</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Supported languages and standards">
+      <div class="container proof-inner">
+        <span>Built for Cloud Native &amp; AI Agent Supply Chains</span>
+        <ul>
+          <li>Go</li>
+          <li>Python</li>
+          <li>Java</li>
+          <li>JavaScript</li>
+          <li>AWS IAM</li>
+          <li>GCP IAM (Strict)</li>
+          <li>Azure RBAC (Strict)</li>
+          <li>SARIF &amp; E-SBOM</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="why-esbom">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">The Authorization Gap in Software Supply Chains</p>
+          <h2>Why Package SBOMs miss AI-generated privilege expansion.</h2>
+          <p>When a service already imports <code>boto3</code> or <code>aws-sdk-go-v2</code> for S3 reads, an AI coding agent can add <code>secretsmanager:GetSecretValue</code> and <code>sts:AssumeRole</code> without touching <code>requirements.txt</code> or <code>go.mod</code>.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Supply Chain Artifact</th>
+                <th>Standard</th>
+                <th>Granularity</th>
+                <th>Example Record</th>
+                <th>Detects New <code>sts:AssumeRole</code> in Existing SDK?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Package SBOM</strong></td>
+                <td>SPDX / CycloneDX</td>
+                <td>Package / Module</td>
+                <td><code>pkg:pypi/boto3@1.35.0</code></td>
+                <td><span class="badge-drift badge-red">No (manifest unchanged)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vulnerability SBOM / VEX</strong></td>
+                <td>f-SBOM / OpenVEX</td>
+                <td>Library Symbol</td>
+                <td><code>urllib3.PoolManager.urlopen</code></td>
+                <td><span class="badge-drift badge-red">No (tracks CVEs, not cloud APIs)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Build Provenance</strong></td>
+                <td>SLSA / in-toto</td>
+                <td>Build Invocation</td>
+                <td><code>https://slsa.dev/provenance/v1</code></td>
+                <td><span class="badge-drift badge-red">No (attests builder, not SDK calls)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Static Entitlement SBOM (E-SBOM)</strong></td>
+                <td><code>esbom.json</code> / <code>cce-access-request/v1</code></td>
+                <td>AST Cloud API Call Site</td>
+                <td><code>("AWS", "sts", "assume_role") @ payments_service.py:56</code></td>
+                <td><span class="badge-drift badge-green">Yes (gates PR &amp; emits SARIF + diff)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-frame">
+          <img src="assets/esbom-architecture.svg" alt="Figure 1: Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) in the CNCF Security Structural Model (Develop, Distribute, Deploy, Runtime) and SSCBPv2 Stages">
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="live-demo">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow eyebrow-light">Interactive Reference Implementation</p>
+          <h2>Inspect the 5 live artifacts from <code>esbom-reference-demo</code>.</h2>
+          <p>Every artifact below is generated automatically in GitHub Actions by <a class="text-link-light" href="https://github.com/Code-Context-Engine/esbom-reference-demo"><code>Code-Context-Engine/esbom-reference-demo</code></a> using <a class="text-link-light" href="https://github.com/marketplace/actions/stackgen-cce-scan"><code>stackgenhq/cce-action@v1</code></a>.</p>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Live E-SBOM Artifacts">
+          <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-pr-diff" id="tab-pr-diff" type="button">1. Live PR #1 Cloud API Diff</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-scan-json" id="tab-scan-json" type="button">2. Call-Site Receipt (scan.json)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-access-req" id="tab-access-req" type="button">3. IAM Access Request (v1)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-three-plane" id="tab-three-plane" type="button">4. Three-Plane Triad Verdict</button>
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-gate0" id="tab-gate0" type="button">5. Lens Gate 0 Verification</button>
+        </div>
+
+        <div class="tab-panel active" id="panel-pr-diff" role="tabpanel" aria-labelledby="tab-pr-diff">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>Sticky comment posted automatically on Code-Context-Engine/esbom-reference-demo#1</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1">Open Live PR #1 on GitHub ↗</a>
+            </div>
+            <pre><code>## Cloud API surface changed: +4 / −0
+
+| Change | Operation                           | Evidence                 |
+|--------|-------------------------------------|--------------------------|
+| Added  | AWS/secretsmanager/                 | payments_service.py:48   |
+| Added  | AWS/secretsmanager/get_secret_value | payments_service.py:49   |
+| Added  | AWS/sts/                            | payments_service.py:55   |
+| Added  | AWS/sts/assume_role                 | payments_service.py:56   |
+
+Providers: AWS +4
+---
+Static code evidence only; runtime and dynamic calls may be missing. Not an IAM compliance verdict.</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-scan-json" role="tabpanel" aria-labelledby="tab-scan-json">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>examples/sample-outputs/scan.json — Deterministic tree-sitter AST call sites</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/scan.json">View file in repo ↗</a>
+            </div>
+            <pre><code>{
+  "files_scanned": 1,
+  "summary": {
+    "total_entitlements": 7,
+    "by_provider": { "AWS": 6, "TECH_DEBT": 1 }
+  },
+  "entitlements": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "list_buckets",
+      "file": "src/payments_service.py",
+      "line": 20,
+      "column": 15,
+      "method": "boto3.client('s3').list_buckets",
+      "signature": "s3_client.list_buckets()",
+      "import_path": "boto3.client('s3')"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "file": "src/payments_service.py",
+      "line": 27,
+      "column": 10,
+      "method": "boto3.client('s3').get_object",
+      "signature": "s3_client.get_object(Bucket=bucket, Key=key)",
+      "import_path": "boto3.client('s3')"
+    },
+    {
+      "provider": "TECH_DEBT",
+      "resource": "requests",
+      "operation": "get",
+      "file": "src/payments_service.py",
+      "line": 39,
+      "column": 11,
+      "method": "requests.get",
+      "signature": "requests.get(endpoint_url, timeout=5)",
+      "import_path": "requests"
+    }
+  ]
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-access-req" role="tabpanel" aria-labelledby="tab-access-req">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>examples/sample-outputs/cce-access-request.json — Commit &amp; lens SHA-256 pinned</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/cce-access-request.json">View file in repo ↗</a>
+            </div>
+            <pre><code>{
+  "schema": "cce-access-request/v1",
+  "service": "payments-api",
+  "commit": "4fa06e7",
+  "lens_sha256": "ffe3e900c475e3a6f2211052a30da6041e882dd01eb1ed01415e8893220bd984",
+  "operations": [
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "get_object",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "list_buckets",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "AWS",
+      "resource": "s3",
+      "operation": "put_object",
+      "call_site_count": 1,
+      "mapping_source": "catalog_mapped"
+    },
+    {
+      "provider": "TECH_DEBT",
+      "resource": "requests",
+      "operation": "get",
+      "call_site_count": 1,
+      "mapping_source": "custom_lens"
+    }
+  ]
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-three-plane" role="tabpanel" aria-labelledby="tab-three-plane">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>examples/sample-outputs/three-plane-verdict.json — Reconciling Plane A, Plane B, and Plane C</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/examples/sample-outputs/three-plane-verdict.json">View file in repo ↗</a>
+            </div>
+            <pre><code>{
+  "schema": "cncf-three-plane-entitlement-triad/v1",
+  "plane_a_static_esbom_actions": [
+    "s3:GetObject",
+    "s3:ListAllMyBuckets",
+    "s3:PutObject"
+  ],
+  "plane_b_granted_iam_actions": [
+    "iam:PassRole",
+    "s3:DeleteBucket",
+    "s3:GetObject",
+    "s3:ListAllMyBuckets",
+    "s3:PutObject"
+  ],
+  "plane_c_runtime_observed_actions": [
+    "s3:GetObject",
+    "s3:PutObject",
+    "sts:GetCallerIdentity"
+  ],
+  "diffs": {
+    "over_privileged_iam_drift_B_minus_A": [
+      "iam:PassRole",
+      "s3:DeleteBucket"
+    ],
+    "dormant_or_failover_code_paths_A_minus_C": [
+      "s3:ListAllMyBuckets"
+    ],
+    "unmapped_or_anomalous_runtime_calls_C_minus_A": [
+      "sts:GetCallerIdentity"
+    ]
+  }
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panel-gate0" role="tabpanel" aria-labelledby="tab-gate0">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>testdata/lens-fixture/candidate.yaml — Gate 0 (stackgenhq/cce-action/lens-verify@v1)</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/tree/main/testdata/lens-fixture">View Gate 0 fixture corpus ↗</a>
+            </div>
+            <pre><code># Gate 0 compares candidate.yaml against current.yaml on testdata/lens-fixture/app.py
+# Result in CI: verdict="ok", newly-mapped-count=2, regressed-count=0
+definition:
+  language:
+    python:
+      - name: "Modern httpx client"
+        prefix: "httpx."
+        rule: "httpx\\.(?&lt;operation&gt;[a-zA-Z0-9_]+)"
+        provider: TARGET
+      - name: "Legacy requests library"
+        prefix: "requests."
+        rule: "requests\\.(?&lt;operation&gt;[a-zA-Z0-9_]+)"
+        provider: TECH_DEBT</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cncf-triad">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">CNCF TAG Security Whitepaper Proposal</p>
+          <h2>The Three-Plane Cloud Entitlement Verification Triad.</h2>
+          <p>CloudTrail-only right-sizing blindly deletes disaster-recovery permissions that didn't fire in the last 30 days. Reconciling <strong>Plane A (Static E-SBOM)</strong>, <strong>Plane B (Granted IaC Policy)</strong>, and <strong>Plane C (Runtime Audit Logs)</strong> solves both over-privilege and cold-path protection.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plane / Set Difference</th>
+                <th>Actions in <code>esbom-reference-demo</code></th>
+                <th>Security Meaning &amp; Automated Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plane A — Static E-SBOM (Code Intent)</strong></td>
+                <td><code>s3:GetObject, s3:ListAllMyBuckets, s3:PutObject</code></td>
+                <td>Operations statically present in the repository AST at commit <code>SHA</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane B — Granted Policy (IaC)</strong></td>
+                <td><code>iam:PassRole, s3:DeleteBucket, s3:GetObject, s3:ListAllMyBuckets, s3:PutObject</code></td>
+                <td>Permissions attached to the workload role in <code>iac/granted-iam-policy.json</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Plane C — Runtime Audit (CloudTrail)</strong></td>
+                <td><code>s3:GetObject, s3:PutObject, sts:GetCallerIdentity</code></td>
+                <td>Operations observed in production audit telemetry over 30 days.</td>
+              </tr>
+              <tr>
+                <td><strong>1. Over-Privileged IAM Drift (<code>B \ A</code>)</strong></td>
+                <td><span class="badge-drift badge-red">iam:PassRole, s3:DeleteBucket</span></td>
+                <td>Granted in IAM but <strong>no line of source code can call them</strong> — prune safely in IaC.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Cold / Failover Code Paths (<code>A \ C</code>)</strong></td>
+                <td><span class="badge-drift badge-amber">s3:ListAllMyBuckets</span></td>
+                <td>Present in source (<code>verify_failover_buckets()</code>) but cold at runtime — <strong>protect from naive CloudTrail-only CIEM pruning</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Shadowed Call or Runtime Abuse (<code>C \ A</code>)</strong></td>
+                <td><span class="badge-drift badge-red">sts:GetCallerIdentity</span></td>
+                <td>Invoked at runtime but absent from Static E-SBOM — indicates an unmapped wrapper or active credential misuse.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="ssdf-mapping">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Standards Alignment</p>
+          <h2>Mapped to CNCF CNSWP v2, SSCBPv2 &amp; NIST SSDF v1.1 (SP 800-218).</h2>
+          <p>Aligned with the four lifecycle phases of the <em>CNCF Cloud Native Security Whitepaper v2</em> and the five stages of <em>Software Supply Chain Best Practices v2</em>.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CNSWP v2 Lifecycle Phase</th>
+                <th>SSCBPv2 Supply Chain Stage</th>
+                <th>E-SBOM Control &amp; Verification Mechanism</th>
+                <th>NIST SSDF v1.1 (SP 800-218)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Develop</strong></td>
+                <td><strong>Source Code</strong></td>
+                <td>Pull-request AST Cloud API diffing (<code>pr-review.yml@v1</code>), SARIF alerts, and commit-pinned <code>cce-access-request/v1</code> receipts.</td>
+                <td><code>PO.3.1, PO.3.2, PW.1.1, PW.4.1, PW.7.1, PW.7.2</code></td>
+              </tr>
+              <tr>
+                <td><strong>1. Develop</strong></td>
+                <td><strong>Materials</strong></td>
+                <td>Content-addressed custom lens pinning (<code>--mapper-sha256</code>) and Gate 0 fixture regression verification (<code>cce lens verify</code>).</td>
+                <td><code>PO.3.3, PO.5.1, PW.4.4, PW.6.1</code></td>
+              </tr>
+              <tr>
+                <td><strong>2. Distribute</strong></td>
+                <td><strong>Build Pipelines &amp; Artifacts</strong></td>
+                <td>Deterministic <code>esbom.json</code> generation, strict fail-closed GCP/Azure role exports (no <code>--allow-inferred</code>), and signed in-toto attestations.</td>
+                <td><code>PS.1.1, PS.2.1, PS.3.1, PS.3.2, PW.6.2</code></td>
+              </tr>
+              <tr>
+                <td><strong>3. Deploy</strong></td>
+                <td><strong>Deployments</strong></td>
+                <td>Pre-flight policy check comparing attested Static E-SBOM (Plane A) against Granted IaC Role (Plane B).</td>
+                <td><code>PW.1.2, PW.9.1, PW.9.2, PS.2.1</code></td>
+              </tr>
+              <tr>
+                <td><strong>4. Runtime</strong></td>
+                <td><strong>Runtime Environment</strong></td>
+                <td>Continuous reconciliation of Runtime Cloud Audit Telemetry (Plane C) against Static E-SBOM (Plane A).</td>
+                <td><code>RV.1.1, RV.1.2, RV.3.3</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflows">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Adopt in 60 Seconds</p>
+          <h2>Drop-in GitHub Actions workflows.</h2>
+          <p>Published on the <a class="text-link" href="https://github.com/marketplace/actions/stackgen-cce-scan">GitHub Marketplace (<code>stackgenhq/cce-action@v1</code>)</a>.</p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="code-window">
+            <div class="code-heading">
+              <span>.github/workflows/esbom.yml — Continuous E-SBOM &amp; Strict Roles</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/.github/workflows/esbom-pipeline.yml">Full workflow ↗</a>
+            </div>
+            <pre><code>name: CCE E-SBOM
+on: [push]
+permissions:
+  contents: read
+  packages: read
+jobs:
+  esbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: stackgenhq/cce-action@v1
+        id: cce
+        with:
+          language: AUTO
+          filter: all
+          lens: .cce/platform-lens.yaml
+          lens-required: true
+          export-policies: true</code></pre>
+          </div>
+
+          <div class="code-window">
+            <div class="code-heading">
+              <span>.github/workflows/pr-review.yml — Sticky PR Diff &amp; SARIF</span>
+              <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/blob/main/.github/workflows/pr-cloud-api-review.yml">Full workflow ↗</a>
+            </div>
+            <pre><code>name: Cloud API PR Review
+on: [pull_request]
+permissions:
+  contents: read
+  packages: read
+  pull-requests: write
+  security-events: write
+jobs:
+  review:
+    uses: stackgenhq/cce-action/.github/workflows/pr-review.yml@v1
+    with:
+      language: AUTO
+      filter: all
+      lens: .cce/platform-lens.yaml
+      fail-new: false</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container final-cta-inner">
+        <div>
+          <p class="eyebrow">Ready to try it?</p>
+          <h2>Fork the reference demo or install StackGen CCE Scan from GitHub Marketplace.</h2>
+        </div>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/Code-Context-Engine/esbom-reference-demo">Open Reference Demo Repo <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="https://github.com/marketplace/actions/stackgen-cce-scan">GitHub Marketplace <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Code Context Engine (CCE)</strong>
+        <span>Static Code-to-Cloud Entitlement SBOMs (E-SBOMs) for Cloud Native &amp; AI Agent Supply Chains.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Code-Context-Engine">GitHub Org</a>
+        <a href="https://github.com/Code-Context-Engine/esbom-reference-demo">Reference Demo</a>
+        <a href="https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1">Live PR #1 Diff</a>
+        <a href="https://github.com/marketplace/actions/stackgen-cce-scan">GitHub Marketplace</a>
+        <a href="https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/">CNCF TAG Security Paper</a>
+        <a href="https://stackgenhq.github.io/cce-action/">Action Docs</a>
+        <a href="https://appcd-dev.github.io/cce/">CLI Docs</a>
+        <a href="index.md">Markdown</a>
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('aria-controls');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.setAttribute('aria-selected', 'false'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
