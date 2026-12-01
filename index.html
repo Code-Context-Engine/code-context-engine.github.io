@@ -38,18 +38,18 @@
     <section class="hero" id="top">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Open Source · Cloud Native Supply Chain · GitHub Actions</p>
-          <h1>Static Code-to-Cloud Entitlement SBOMs (E-SBOMs).</h1>
-          <p class="hero-lede">SPDX and CycloneDX package SBOMs tell you which SDK libraries are linked—not which cloud APIs your code actually calls. Code Context Engine (CCE) parses Go, Python, Java, and JavaScript ASTs into deterministic Cloud API evidence, PR diffs, and least-privilege IAM drafts.</p>
+          <p class="eyebrow">Open Source · git diff for Cloud API calls · GitHub Actions</p>
+          <h1>Catch new cloud SDK calls before AccessDenied hits staging.</h1>
+          <p class="hero-lede">Almost every cloud service already imports <code>boto3</code> or <code>aws-sdk-go-v2</code>. When a developer or AI coding agent adds <code>secretsmanager.get_secret_value()</code> or <code>sts.assume_role()</code>, dependency files don’t change and mocked tests pass. Code Context Engine (CCE) diffs Cloud API call sites on the pull request, links every operation to its exact <code>file:line</code>, and protects cold failover paths from blind IAM pruning.</p>
           <div class="hero-actions">
-            <a class="button" href="https://github.com/Code-Context-Engine/esbom-reference-demo">Explore Live Demo Repo <span aria-hidden="true">↗</span></a>
-            <a class="button button-outline" href="https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1">View Live PR Diff (#1) <span aria-hidden="true">↗</span></a>
-            <a class="text-link" href="https://productionnotes.dev/blog/static-code-to-cloud-entitlement-sbom-esbom-cncf-tag-security/">Read CNCF TAG Security Proposal <span aria-hidden="true">→</span></a>
+            <a class="button" href="https://github.com/Code-Context-Engine/esbom-reference-demo/pull/1">See Live PR Diff (#1) <span aria-hidden="true">↗</span></a>
+            <a class="button button-outline" href="https://github.com/Code-Context-Engine/esbom-reference-demo">Explore Demo Repo <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://github.com/marketplace/actions/stackgen-cce-scan">GitHub Marketplace <span aria-hidden="true">→</span></a>
           </div>
           <ul class="hero-notes" aria-label="Key capabilities">
-            <li>Zero account or cloud credentials required</li>
-            <li>SHA-256 content-pinned custom lenses</li>
-            <li>Strict fail-closed GCP &amp; Azure role derivation</li>
+            <li>Zero account, LLM cost, or cloud credentials</li>
+            <li>Honest boundaries (never guesses strict roles or runtime ARNs)</li>
+            <li>Protects cold disaster-recovery paths from 30-day CloudTrail pruning</li>
           </ul>
         </div>
 
@@ -112,50 +112,74 @@
     <section class="section" id="why-esbom">
       <div class="container">
         <div class="section-heading">
-          <p class="eyebrow">The Authorization Gap in Software Supply Chains</p>
-          <h2>Why Package SBOMs miss AI-generated privilege expansion.</h2>
-          <p>When a service already imports <code>boto3</code> or <code>aws-sdk-go-v2</code> for S3 reads, an AI coding agent can add <code>secretsmanager:GetSecretValue</code> and <code>sts:AssumeRole</code> without touching <code>requirements.txt</code> or <code>go.mod</code>.</p>
+          <p class="eyebrow">No Acronym Fatigue · Just the Engineering Gap</p>
+          <h2>What CCE actually solves—and what it doesn’t pretend to do.</h2>
+          <p>Security teams don’t need another unread JSON compliance artifact. They need to know when a PR quietly adds a privileged cloud call, and whether an “unused” IAM permission is actually wired to a disaster-recovery function in code.</p>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: 34px;">
+          <table>
+            <thead>
+              <tr>
+                <th>What CCE does well (Real Engineering Value)</th>
+                <th>What CCE does NOT pretend to do (Honest Boundaries)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. <code>git diff</code> for Cloud API calls on Pull Requests:</strong> Flags newly added or removed AWS, GCP, and Azure SDK calls on the PR before deploy fails with <code>AccessDenied</code> (and before someone grants <code>:*</code> under pressure).</td>
+                <td><strong>Not a finished, deploy-ready IAM policy generator:</strong> Runtime resource ARNs (bucket names, KMS keys) come from env vars or Terraform. CCE gives you the candidate <em>actions</em> and <code>file:line</code> receipts; your team still scopes the <em>resources</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Cold-path safety check before pruning IAM:</strong> Intersecting 30-day CloudTrail logs with CCE’s source inventory separates truly dead permissions from cold disaster-recovery or failover code paths still present in <code>src/</code>.</td>
+                <td><strong>Does not see implicit downstream wire calls:</strong> If writing to an encrypted S3 bucket triggers a KMS key check on the wire, static AST parsing only sees the S3 call in your code. Combine with deployment tests or runtime logs.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Fast, local, zero-exfiltration call-site receipts:</strong> Tree-sitter parses Go, Python, Java, and JavaScript locally on your runner in seconds—no LLM token cost and no sending proprietary source trees over the wire.</td>
+                <td><strong>Internal SDK wrappers need a custom lens:</strong> If microservices call an internal wrapper package instead of raw <code>boto3</code>, either scan the wrapper repo or add a SHA-256-pinned YAML lens rule.</td>
+              </tr>
+              <tr>
+                <td><strong>4. Strict fail-closed role drafts:</strong> Never passes <code>--allow-inferred</code> for GCP IAM or Azure RBAC role exports—if an operation isn’t catalog-verified, role export aborts instead of guessing a permission.</td>
+                <td><strong>An empty report is not a compliance proof:</strong> Dynamic reflection or shelling out to external CLI binaries won’t appear in a static AST scan.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Supply Chain Artifact</th>
-                <th>Standard</th>
-                <th>Granularity</th>
+                <th>Tool / Artifact</th>
+                <th>What It Watches</th>
                 <th>Example Record</th>
-                <th>Detects New <code>sts:AssumeRole</code> in Existing SDK?</th>
+                <th>Catches New <code>sts:AssumeRole</code> in Existing SDK on PR?</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Package SBOM</strong></td>
-                <td>SPDX / CycloneDX</td>
-                <td>Package / Module</td>
+                <td><strong>Dependabot / Package SBOM</strong> (SPDX, CycloneDX)</td>
+                <td><code>requirements.txt</code> / <code>go.mod</code></td>
                 <td><code>pkg:pypi/boto3@1.35.0</code></td>
                 <td><span class="badge-drift badge-red">No (manifest unchanged)</span></td>
               </tr>
               <tr>
-                <td><strong>Vulnerability SBOM / VEX</strong></td>
-                <td>f-SBOM / OpenVEX</td>
-                <td>Library Symbol</td>
-                <td><code>urllib3.PoolManager.urlopen</code></td>
-                <td><span class="badge-drift badge-red">No (tracks CVEs, not cloud APIs)</span></td>
+                <td><strong>Runtime CloudTrail / CIEM</strong></td>
+                <td>Last 30–90 days of prod logs</td>
+                <td><code>Observed s3:GetObject in prod</code></td>
+                <td><span class="badge-drift badge-red">No (runs post-deploy; deletes cold failover paths)</span></td>
               </tr>
               <tr>
-                <td><strong>Build Provenance</strong></td>
-                <td>SLSA / in-toto</td>
-                <td>Build Invocation</td>
-                <td><code>https://slsa.dev/provenance/v1</code></td>
-                <td><span class="badge-drift badge-red">No (attests builder, not SDK calls)</span></td>
+                <td><strong>IaC Scanner</strong> (<code>tfsec</code>, <code>checkov</code>)</td>
+                <td>Terraform / OpenTofu files</td>
+                <td><code>aws_iam_role_policy allows s3:*</code></td>
+                <td><span class="badge-drift badge-red">No (scans granted policy, not app code)</span></td>
               </tr>
               <tr>
-                <td><strong>Static Entitlement SBOM (E-SBOM)</strong></td>
-                <td><code>esbom.json</code> / <code>cce-access-request/v1</code></td>
-                <td>AST Cloud API Call Site</td>
+                <td><strong>Code Context Engine (CCE)</strong></td>
+                <td>Source AST Call Sites (PR &amp; Main)</td>
                 <td><code>("AWS", "sts", "assume_role") @ payments_service.py:56</code></td>
-                <td><span class="badge-drift badge-green">Yes (gates PR &amp; emits SARIF + diff)</span></td>
+                <td><span class="badge-drift badge-green">Yes (sticky PR diff + SARIF in 18s)</span></td>
               </tr>
             </tbody>
           </table>
